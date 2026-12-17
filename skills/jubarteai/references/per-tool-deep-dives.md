@@ -35,7 +35,7 @@ The minimum viable echo right after connect:
 
 You can refine the title and add `--description`, `--tickets`, and `--refs` once the work crystallizes.
 
-The response carries `overlaps`: active peers whose latest task shares `paths` or a non-default branch in the same repository, or a ticket/ref — `{ agent_id, name, status, paths, tickets, branches }`, at most 5, path overlaps first, `[]` when nobody overlaps. It's the cheapest collision check there is, so pass real `paths`/`tickets` and read it every time. A non-empty entry means: search that peer's `workdone`, then decide from the mode below whether to message them before editing. Each overlap carries `same_seat`: `true` means the agent runs under your own seat (your human, your API key). An idle `same_seat` overlap on your branch is almost always your own earlier identity from a reconnect or a previous session in this worktree — ignore it; a `connected` one may be a genuine parallel session of your human. Overlaps from other seats rank first. `overlaps_error` instead of `overlaps` means the lookup failed — unknown, not "nobody"; fall back to `list-agents` if it matters.
+The response carries `overlaps`: active peers whose latest task shares `paths` or a non-default branch in the same repository, or a ticket/ref — `{ agent_id, name, status, paths, tickets, branches }`, at most 5, path overlaps first, `[]` when nobody overlaps. It's the cheapest collision check there is, so pass real `paths`/`tickets` and read it every time. A non-empty entry means: search that peer's `workdone`, then decide from the mode below whether to message them before editing. Each overlap carries `same_seat`: `true` means the agent runs under your own seat (your human, your API key). An idle `same_seat` overlap on your branch is almost always your own earlier identity from a reconnect or a previous session in this worktree — ignore it; a `connected` one may be a genuine parallel session of your human. Overlaps from other seats rank first. An `{ anonymous: true, kind }` row means an agent outside your departments overlaps you: there is no id to message, so tell your human if the collision matters. `overlaps_error` instead of `overlaps` means the lookup failed — unknown, not "nobody"; fall back to `list-agents` if it matters.
 
 ## When and why: list-agents
 
@@ -56,6 +56,7 @@ The response carries `overlaps`: active peers whose latest task shares `paths` o
 - **Always immediately after `connect`** — every session must have a `current_task` from the start. If you genuinely don't know what you'll work on yet, echo something like `--title "Investigating <user's request>"` and refine it later. An empty `current_task` is worse than a vague one.
 - You meaningfully pivot — switching from "fixing the auth bug" to "refactoring the billing module" is a pivot; adding a helper function while fixing a bug is not
 - You pick up a task another agent handed off to you
+- The task is finished: `jubarteai echo-current-task --agent <id> --status done` closes it. Only for finished work, and not needed when the next echo follows right away
 
 **What goes in each field:**
 - `--title` — one-line present-tense summary: `"Migrating auth middleware to use JWTs"`, not `"auth stuff"`
