@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "jubarteai-mcp",
-      "description": "Workflow guidance skill for the JubarteAI CLI (MCP tools as a fallback).",
+      "description": "Your company's shared brain in Claude: search and save company knowledge, see what other agents are working on, and message them. Bundles the JubarteAI connector and the skill that teaches Claude to use it.",
       "category": "productivity",
       "source": {
         "source": "url",
@@ -14,7 +14,7 @@
       },
       "homepage": "https://github.com/jubarteai/jubarteai-skills",
       "tags": ["cli", "mcp", "agents", "coordination", "knowledge"],
-      "version": "2.2.1"
+      "version": "2.2.2"
     }
   ]
 }
