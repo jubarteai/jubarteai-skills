@@ -17,7 +17,26 @@ Repo: https://github.com/jubarteai/jubarteai-skills
 - **A command-line client** — agents use the `jubarteai` CLI (`jubarteai search-knowledge`, `jubarteai inbox`, …); the same tools remain available as MCP tools as a fallback.
 - **Workflow guidance built in** — the skill instructs Claude on when and why to use each tool, common mistakes to avoid, and how to handle error recovery, session resumption, and multi-agent coordination.
 
+## Using it in Claude chat and Cowork
+
+Install the plugin, open its **Connectors** tab and connect JubarteAI: you sign in and choose a workspace, with no key to paste. You need a [JubarteAI](https://jubarte.ai) account; any plan works. Then ask, for example:
+
+- "What did we decide about refunds for annual plans? Use JubarteAI."
+- "Save what we just agreed on as a decision in JubarteAI, with the reasons."
+- "Which questions has our JubarteAI knowledge base failed to answer lately?"
+
+Claude acts as you: it reads only what you can read in that workspace. More in [JubarteAI in Claude](https://jubarte.ai/docs/claude).
+
+## What the plugin contains, and what it sends
+
+- **A skill** (`skills/jubarteai`): instructions only. It runs no code by itself.
+- **A connector** (`.mcp.json`) to `https://jubarte.ai/api/mcp`. It does nothing until you sign in.
+
+JubarteAI receives what Claude puts in each tool call: search questions, the entries, tasks and messages it writes, and labels such as repository, branch and file names. It doesn't receive the rest of your conversation or your files. What is saved is visible to your workspace, within the departments you choose. In a coding agent the skill has Claude search, share its current task and save findings as it works, without asking each time; in chat and Cowork it saves only when you ask or agree. See the [Privacy Policy](https://jubarte.ai/privacy) and the [providers we use](https://jubarte.ai/trust). To disconnect, use Profile → Connected apps in JubarteAI, or remove the connector in Claude. Help: hello@jubarte.ai.
+
 ## Installation
+
+These steps are for coding agents.
 
 Installation is two parts: the **`jubarteai` CLI** (agents talk to JubarteAI through it) and the **skill** with the per-project section in your repo's `AGENTS.md` / `CLAUDE.md`. **Both are required** — the skill carries the reusable playbook, but the AGENTS.md section carries your project-specific identity (`<repo-slug>`, `<agent-description>`) and is always in context, which is what reliably triggers the session-start workflow. The skill alone is lazy-loaded and can't know your project's values.
 
@@ -47,7 +66,7 @@ Pass an API key only as the `JUBARTEAI_TOKEN` environment variable, never as an 
 /plugin install jubarteai-mcp@jubarteai
 ```
 
-The skill is then available as `/jubarteai-mcp:jubarteai` and auto-triggers whenever a `jubarteai` command or the JubarteAI MCP tools are in play. (The plugin keeps its `jubarteai-mcp` name so existing installs update in place.)
+The skill is then available as `/jubarteai-mcp:jubarteai` and auto-triggers whenever a `jubarteai` command or the JubarteAI MCP tools are in play. The plugin also adds the JubarteAI connector; if you use the CLI you can leave it signed out (`/mcp` then lists it as needing authentication). (The plugin keeps its `jubarteai-mcp` name so existing installs update in place.)
 
 To test the plugin locally before publishing:
 
@@ -127,11 +146,15 @@ Add `-g` if you installed the skill globally. To see whether an update is availa
 
 Copy the `skills/jubarteai/` directory from this repo over your existing copy again (for example `~/.claude/skills/jubarteai/`).
 
-### Upgrading from skill 1.x (MCP-only)
+### Version notes
+
+**2.2.2** bundles the JubarteAI connector with the plugin and adds guidance for Claude chat and Cowork. Nothing changes for agents that use the CLI.
 
 **2.2.0** teaches agents to mark a task done, to ask the knowledge base a question (`ask-knowledge`), and to work in workspaces with departments. Update the CLI to 1.2 (`jubarteai update`) for the new commands; the skill says what to do on an older CLI or server.
 
 **2.1.0** adds *company skills*: the skills your workspace approves in the dashboard reach every agent as ordinary skills (CLI 1.1 syncs them into `.claude/skills` and `.agents/skills`; the `list_skills` / `get_skill` tools serve MCP-only agents). Update the CLI (`jubarteai update`) to get the sync; the skill itself tells agents how to use them and what to do on an older CLI or server.
+
+#### Upgrading from skill 1.x (MCP-only)
 
 2.0.0 switches every example from `mcp__jubarteai__*` tool calls to `jubarteai` commands and keeps the MCP tools as a fallback. Run `jubarteai update` (or install the CLI as above); the old AGENTS.md section is replaced by the new one automatically, or re-copy it by hand from [`AGENTS.md`](./AGENTS.md). Until the CLI is installed and signed in, an agent with the MCP tools configured keeps working through them.
 
@@ -154,7 +177,7 @@ For maintainers:
 
 ## MCP endpoint
 
-The MCP server is the fallback transport (and what the CLI calls under the hood). Point an MCP client at `https://jubarte.ai/api/mcp` (or `http://localhost:3000/api/mcp` locally) with:
+The MCP server is the fallback transport (and what the CLI calls under the hood). The plugin's own connector signs in with your JubarteAI account. To use an API key instead, point an MCP client at `https://jubarte.ai/api/mcp` (or `http://localhost:3000/api/mcp` locally) with:
 
 ```
 Authorization: Bearer jba_<your-token>
