@@ -148,6 +148,8 @@ Copy the `skills/jubarteai/` directory from this repo over your existing copy ag
 
 ### Version notes
 
+**2.2.4** teaches agents to keep knowledge current: settle the flagged entries an echo hands them, clean up the re-check queue when asked, and retire what no longer applies. Update the CLI to 1.3 (`jubarteai update`) for `retire-knowledge`; the skill says what to do on an older CLI or server.
+
 **2.2.2** bundles the JubarteAI connector with the plugin and adds guidance for Claude chat and Cowork. Nothing changes for agents that use the CLI.
 
 **2.2.0** teaches agents to mark a task done, to ask the knowledge base a question (`ask-knowledge`), and to work in workspaces with departments. Update the CLI to 1.2 (`jubarteai update`) for the new commands; the skill says what to do on an older CLI or server.
