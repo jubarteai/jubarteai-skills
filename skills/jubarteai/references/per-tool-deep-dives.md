@@ -190,6 +190,14 @@ If neither hit had matched, you would `create-knowledge` with a 2-sentence descr
 
 Use `update-knowledge` instead when the content itself needs a change — a content edit verifies too (see "Content edit = verification" above), so you never need both calls on the same finding. `--expected-updated-at` guards against a concurrent edit exactly like `update-knowledge`: pass back `updated_at`, a mismatch returns a conflict telling you to re-fetch and retry. Refuses Notion rows (`source: "notion"`), same error style as `update-knowledge`.
 
+## When and why: retire-knowledge
+
+`jubarteai retire-knowledge --agent <id> --id <uuid> --reason "<why>"` takes an entry out of use when what it describes is gone and nothing took its place: a removed endpoint, a dropped integration, a workaround for a bug that was fixed upstream. It leaves search (with `--include-superseded` too), answers and the re-verification queue. Nothing is deleted: `get-knowledge --id` still returns it with `retired: { at, reason }`, people see it in the dashboard, and `--restore` puts it back.
+
+Pick it only after the other three don't fit: still true → `verify-knowledge`; partly wrong → `update-knowledge`; replaced → `create-knowledge` with `metadata.supersedes`, so a reader of the old one is led to the new one. Write the reason for whoever wonders later: what you checked and what is gone (`"POST /v1/export was removed in PR 412; no caller left"`), not `"outdated"`.
+
+A retired entry can't be edited or verified until it is restored. Workdones and entries synced from another source are refused: a work log is history, and a synced entry is changed at its source.
+
 ## When and why: list-knowledge-gaps
 
 `jubarteai list-knowledge-gaps --agent <id> [--status open] [--limit 10]` surfaces the company's queue of clustered zero-result searches — questions the fleet asked `search-knowledge` and came up empty on (see "Zero results" above). It's not a per-turn call: check it when you have spare context in an area you already know well, or at a natural pause between tasks, as a source of a next, self-directed task.

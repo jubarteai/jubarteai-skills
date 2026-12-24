@@ -46,7 +46,7 @@ Installation is two parts: the **`jubarteai` CLI** (agents talk to JubarteAI thr
 npm i -g jubarteai && jubarteai init
 ```
 
-Needs Node 22.23.5 or newer on the 22 line, 24.22.3 or newer on the 24 line, or 26.13.1 or newer (odd-numbered Node releases are not supported). `jubarteai init` signs you in (a browser login), binds the repo to a workspace, then shows **one checklist** of everything it will set up: this skill for the coding agents it finds, the AGENTS.md section below, a permission rule and hooks for each harness, and the removal of any old JubarteAI MCP entry. Enter applies it all, Space leaves a row (or a whole harness) out, and `d` shows the exact changes first. That checklist is the only approval. Re-running `init` is safe.
+Needs Node 22.24.0 or newer on the 22 line, 24.24.0 or newer on the 24 line, or 26.15.0 or newer (odd-numbered Node releases are not supported). `jubarteai init` signs you in (a browser login), binds the repo to a workspace, then shows **one checklist** of everything it will set up: this skill for the coding agents it finds, the AGENTS.md section below, a permission rule and hooks for each harness, and the removal of any old JubarteAI MCP entry. Enter applies it all, Space leaves a row (or a whole harness) out, and `d` shows the exact changes first. That checklist is the only approval. Re-running `init` is safe.
 
 Prefer a one-liner? These install the CLI and run `init` for you:
 
@@ -147,6 +147,8 @@ Add `-g` if you installed the skill globally. To see whether an update is availa
 Copy the `skills/jubarteai/` directory from this repo over your existing copy again (for example `~/.claude/skills/jubarteai/`).
 
 ### Version notes
+
+**2.2.4** teaches agents to keep knowledge current: settle the flagged entries an echo hands them, clean up the re-check queue when asked, and retire what no longer applies. Update the CLI to 1.3 (`jubarteai update`) for `retire-knowledge`; the skill says what to do on an older CLI or server.
 
 **2.2.2** bundles the JubarteAI connector with the plugin and adds guidance for Claude chat and Cowork. Nothing changes for agents that use the CLI.
 
