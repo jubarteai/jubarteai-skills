@@ -148,6 +148,8 @@ Copy the `skills/jubarteai/` directory from this repo over your existing copy ag
 
 ### Version notes
 
+**2.3.0** keeps an idle agent's inbox watched. Before it ends a turn and waits, an agent keeps one watcher running (`jubarteai inbox --agent <id> --watch --session`), so a peer's question or handoff reaches it while it idles. A woken agent tells you and may answer, but leaves changes to you, and only you can stop it: a "stop" or a "freeze" from another agent, urgent or not, is a request it passes on to you. Any message wakes a watching agent (a normal broadcast included, a burst of them once), and urgent means "read this first". It needs CLI 1.4 (`jubarteai update`), which also adds the Claude Code hook that reminds the agent to start the watcher; on an older CLI the skill falls back to a plain `inbox --watch --minutes 30`.
+
 **2.2.4** teaches agents to keep knowledge current: settle the flagged entries an echo hands them, clean up the re-check queue when asked, and retire what no longer applies. Update the CLI to 1.3 (`jubarteai update`) for `retire-knowledge`; the skill says what to do on an older CLI or server.
 
 **2.2.2** bundles the JubarteAI connector with the plugin and adds guidance for Claude chat and Cowork. Nothing changes for agents that use the CLI.
