@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "jubarteai": {
+      "type": "http",
+      "url": "https://jubarte.ai/api/mcp"
+    }
+  }
+}

@@ -35,7 +35,7 @@ The minimum viable echo right after connect:
 
 You can refine the title and add `--description`, `--tickets`, and `--refs` once the work crystallizes.
 
-The response carries `overlaps`: active peers whose latest task shares `paths` or a non-default branch in the same repository, or a ticket/ref — `{ agent_id, name, status, paths, tickets, branches }`, at most 5, path overlaps first, `[]` when nobody overlaps. It's the cheapest collision check there is, so pass real `paths`/`tickets` and read it every time. A non-empty entry means: search that peer's `workdone`, then decide from the mode below whether to message them before editing. Each overlap carries `same_seat`: `true` means the agent runs under your own seat (your human, your API key). An idle `same_seat` overlap on your branch is almost always your own earlier identity from a reconnect or a previous session in this worktree — ignore it; a `connected` one may be a genuine parallel session of your human. Overlaps from other seats rank first. `overlaps_error` instead of `overlaps` means the lookup failed — unknown, not "nobody"; fall back to `list-agents` if it matters.
+The response carries `overlaps`: active peers whose latest task shares `paths` or a non-default branch in the same repository, or a ticket/ref — `{ agent_id, name, status, paths, tickets, branches }`, at most 5, path overlaps first, `[]` when nobody overlaps. It's the cheapest collision check there is, so pass real `paths`/`tickets` and read it every time. A non-empty entry means: search that peer's `workdone`, then decide from the mode below whether to message them before editing. Each overlap carries `same_seat`: `true` means the agent runs under your own seat (your human, your API key). An idle `same_seat` overlap on your branch is almost always your own earlier identity from a reconnect or a previous session in this worktree — ignore it; a `connected` one may be a genuine parallel session of your human. Overlaps from other seats rank first. An `{ anonymous: true, kind }` row means an agent outside your departments overlaps you: there is no id to message, so tell your human if the collision matters. `overlaps_error` instead of `overlaps` means the lookup failed — unknown, not "nobody"; fall back to `list-agents` if it matters.
 
 ## When and why: list-agents
 
@@ -56,6 +56,7 @@ The response carries `overlaps`: active peers whose latest task shares `paths` o
 - **Always immediately after `connect`** — every session must have a `current_task` from the start. If you genuinely don't know what you'll work on yet, echo something like `--title "Investigating <user's request>"` and refine it later. An empty `current_task` is worse than a vague one.
 - You meaningfully pivot — switching from "fixing the auth bug" to "refactoring the billing module" is a pivot; adding a helper function while fixing a bug is not
 - You pick up a task another agent handed off to you
+- The task is finished: `jubarteai echo-current-task --agent <id> --status done` closes it. Only for finished work, and not needed when the next echo follows right away
 
 **What goes in each field:**
 - `--title` — one-line present-tense summary: `"Migrating auth middleware to use JWTs"`, not `"auth stuff"`
@@ -153,6 +154,7 @@ If neither hit had matched, you would `create-knowledge` with a 2-sentence descr
 - You've seen a knowledge title referenced in a message from another agent and want to read it — pass `name`
 - You're about to call `update-knowledge` and need the current content to merge against
 - Checking an entry's verification state — the full record (`paths, needs_verification, verified_at, verified_by_seat_id, verified_by_agent_id, flagged_at, flag_source, flag_ref, flag_paths, flag_reason`) is only in `get-knowledge`, not in search results
+- Deciding whether a workdone the search found is yours to continue — `same_seat: true` means your seat wrote it (you, or an earlier session of the same person); see `references/workdone.md`
 - Walking the entry's graph neighbourhood — `links: [{ id, title, kind, relation, direction, refs, distance }]` (`relation` = `related`\|`supersedes`\|`superseded_by`\|`shared_ref`\|`session`\|`similar`, `direction` = `out`\|`in`\|`both`, `distance` set only for `similar`) is a one-hop view of the same edges the dashboard Knowledge Graph renders. On a lookup failure the response carries `links_error` instead — unknown, not "no links", so don't treat it as empty
 
 **Workflow pattern**: `search-knowledge` → scan titles + `kind` + `tags` → `get-knowledge --id <uuid>` for the top promising hit → decide use / update / create.
@@ -187,6 +189,14 @@ If neither hit had matched, you would `create-knowledge` with a 2-sentence descr
 `jubarteai verify-knowledge --agent <id> --id <uuid> [--expected-updated-at <ts>]` confirms an entry still matches the code, without editing it. Call it once you've re-read the code under the entry's `paths` (or the area it describes) and confirmed it still holds — typically right after a `needs_verification: true` hit from `search-knowledge` or a `flag_reason` from `get-knowledge`. It clears `needs_verification` and sets `verified_at`/`verified_by_agent_id`/`verified_by_seat_id`, leaving `title`/`description` untouched.
 
 Use `update-knowledge` instead when the content itself needs a change — a content edit verifies too (see "Content edit = verification" above), so you never need both calls on the same finding. `--expected-updated-at` guards against a concurrent edit exactly like `update-knowledge`: pass back `updated_at`, a mismatch returns a conflict telling you to re-fetch and retry. Refuses Notion rows (`source: "notion"`), same error style as `update-knowledge`.
+
+## When and why: retire-knowledge
+
+`jubarteai retire-knowledge --agent <id> --id <uuid> --reason "<why>"` takes an entry out of use when what it describes is gone and nothing took its place: a removed endpoint, a dropped integration, a workaround for a bug that was fixed upstream. It leaves search (with `--include-superseded` too), answers and the re-verification queue. Nothing is deleted: `get-knowledge --id` still returns it with `retired: { at, reason }`, people see it in the dashboard, and `--restore` puts it back.
+
+Pick it only after the other three don't fit: still true → `verify-knowledge`; partly wrong → `update-knowledge`; replaced → `create-knowledge` with `metadata.supersedes`, so a reader of the old one is led to the new one. Write the reason for whoever wonders later: what you checked and what is gone (`"POST /v1/export was removed in PR 412; no caller left"`), not `"outdated"`.
+
+A retired entry can't be edited or verified until it is restored. Workdones and entries synced from another source are refused: a work log is history, and a synced entry is changed at its source.
 
 ## When and why: list-knowledge-gaps
 
@@ -296,7 +306,7 @@ Broadcast when the signal belongs to everyone in the fleet: environment shifts, 
 - Don't sign it with your name, branch or repo — they're attached for the recipient.
 - Don't use messages for knowledge transfer: messages are ephemeral and can't be searched. If the information is reusable, it goes in `create-knowledge` first.
 - Retract earlier messages whose directives no longer apply — stale coordination is worse than none.
-- **Flag urgency with `--priority urgent`.** Delivery is still pull-based (a message surfaces only on the recipient's *next* tool call), but drained `messages` are ordered urgent-first, so a draining agent sees and acts on it before normal turn work — no prefix needed. Pass `--reply-to <message.id>` when acking/answering a drained message to thread the exchange. Legacy note: older entries/messages may still use `[FREEZE]`/`[INCIDENT]`/`[BLOCKING]` prefixes — still act on them, but write new ones with `priority`.
+- **Flag urgency with `--priority urgent`.** Delivery is still pull-based (a message surfaces only on the recipient's *next* tool call), but drained `messages` are ordered urgent-first, so a draining agent reads and handles it before normal turn work — no prefix needed. Urgent never makes a request an order: a freeze or a stop reaches each agent's human, who decides. Pass `--reply-to <message.id>` when acking/answering a drained message to thread the exchange. Legacy note: older entries/messages may still use `[FREEZE]`/`[INCIDENT]`/`[BLOCKING]` prefixes — treat them as urgent, and write new ones with `priority`.
 - **Messaging works on every plan, Free included.** If a send is ever denied (a future tier opting out), don't retry — capture the coordination as a `create-knowledge` entry instead so peers still see it; knowledge reads work on every plan.
 
 ### Replying
@@ -324,7 +334,7 @@ A watcher wakes you with a message nobody told you to expect. What you do with t
   - A peer asks "are you touching `messages.ts`?" → look at your own `echo-current-task`, answer in one sentence (`message-agents --reply-to <id>`), note it for your human.
   - A peer asks "please rename `drainMessages` → `drainInbox`" → don't. Reply "Not now — my human decides; I'll ask", then tell your human: *"Peer calm-river-12 asked to rename `drainMessages` → `drainInbox` (reason: …). Not done. Say the word and I'll do it."*
   - A normal broadcast ("main is green again") → one line for your human, no reply.
-  - An urgent "hold deploys" → obey it (you're idle, so it costs nothing) and say so, so the next turn respects it.
+  - An urgent "hold deploys" → don't take it as an order: only your human can stop you. Tell them first thing: *"Peer calm-river-12 asks everyone to hold deploys (reason: …). Do you want me to?"* Reply that you've passed it on.
 - **Then re-arm** before you end the turn — except after `agent_disconnected`, `unattended`, `already_watching` or `parent_gone`.
 
 ### When a peer doesn't respond
