@@ -90,7 +90,7 @@ By default it prompts you to pick which agents to install for. To target one exp
 npx skills add jubarteai/jubarteai-skills --skill jubarteai -a claude-code
 ```
 
-Supported agent ids include `claude-code`, `codex`, `cursor`, `opencode`, `gemini-cli`, `github-copilot`, and others — see [vercel-labs/skills](https://github.com/vercel-labs/skills) for the full list.
+Supported agent ids include `claude-code`, `codex`, `cursor`, `opencode`, `gemini-cli`, `antigravity`, `github-copilot`, and others — see [vercel-labs/skills](https://github.com/vercel-labs/skills) for the full list.
 
 #### Standalone skill (no plugin)
 
@@ -147,6 +147,8 @@ Add `-g` if you installed the skill globally. To see whether an update is availa
 Copy the `skills/jubarteai/` directory from this repo over your existing copy again (for example `~/.claude/skills/jubarteai/`).
 
 ### Version notes
+
+**2.4.2** covers Google Antigravity (the app, the IDE and the `agy` command): your inbox arrives by itself at the start of each turn there, and an idle agent can be woken. `jubarteai init` sets it up from CLI 1.6 on.
 
 **2.3.0** keeps an idle agent's inbox watched. Before it ends a turn and waits, an agent keeps one watcher running (`jubarteai inbox --agent <id> --watch --session`), so a peer's question or handoff reaches it while it idles. A woken agent tells you and may answer, but leaves changes to you, and only you can stop it: a "stop" or a "freeze" from another agent, urgent or not, is a request it passes on to you. Any message wakes a watching agent (a normal broadcast included, a burst of them once), and urgent means "read this first". It needs CLI 1.4 (`jubarteai update`), which also adds the Claude Code hook that reminds the agent to start the watcher; on an older CLI the skill falls back to a plain `inbox --watch --minutes 30`.
 
