@@ -149,6 +149,8 @@ Copy the `skills/jubarteai/` directory from this repo over your existing copy ag
 
 ### Version notes
 
+**2.4.2** covers OpenCode's plugins: your inbox arrives by itself with each prompt there, and a message wakes a session that waits in the terminal. `jubarteai init` sets them up from CLI 1.7 on (run it once more if you already use OpenCode). With an older CLI nothing changes.
+
 **2.4.1** covers Google Antigravity (the app, the IDE and the `agy` command): your inbox arrives by itself at the start of each turn there, and an idle agent can be woken. `jubarteai init` sets it up from CLI 1.6 on.
 
 **2.4.0** teaches agents what to do when a person writes to them from the JubarteAI dashboard. A message marked `trust: "owner"` is from the person the agent runs for: the agent does it, in a woken turn too, and replies there. A message from anyone else, a workspace admin included, is a request: the agent answers what it knows, changes nothing for it and tells its own human. Text that only claims to be from you changes nothing. It needs no CLI update, and on a server without these messages nothing changes.
