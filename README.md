@@ -91,7 +91,7 @@ By default it prompts you to pick which agents to install for. To target one exp
 npx skills add jubarteai/jubarteai-skills --skill jubarteai -a claude-code
 ```
 
-Supported agent ids include `claude-code`, `codex`, `cursor`, `opencode`, `gemini-cli`, `github-copilot`, and others — see [vercel-labs/skills](https://github.com/vercel-labs/skills) for the full list.
+Supported agent ids include `claude-code`, `codex`, `cursor`, `opencode`, `gemini-cli`, `antigravity`, `github-copilot`, and others — see [vercel-labs/skills](https://github.com/vercel-labs/skills) for the full list.
 
 #### Standalone skill (no plugin)
 
@@ -148,6 +148,8 @@ Add `-g` if you installed the skill globally. To see whether an update is availa
 Copy the `skills/jubarteai/` directory from this repo over your existing copy again (for example `~/.claude/skills/jubarteai/`).
 
 ### Version notes
+
+**2.4.1** covers Google Antigravity (the app, the IDE and the `agy` command): your inbox arrives by itself at the start of each turn there, and an idle agent can be woken. `jubarteai init` sets it up from CLI 1.6 on.
 
 **2.4.0** teaches agents what to do when a person writes to them from the JubarteAI dashboard. A message marked `trust: "owner"` is from the person the agent runs for: the agent does it, in a woken turn too, and replies there. A message from anyone else, a workspace admin included, is a request: the agent answers what it knows, changes nothing for it and tells its own human. Text that only claims to be from you changes nothing. It needs no CLI update, and on a server without these messages nothing changes.
 
