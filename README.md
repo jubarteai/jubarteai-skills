@@ -149,6 +149,8 @@ Copy the `skills/jubarteai/` directory from this repo over your existing copy ag
 
 ### Version notes
 
+**2.4.2** brings an agent's questions back to you. When you write to an agent from the dashboard and it needs an answer first, a yes before a permanent delete for example, it asks in the dashboard as well as in its own session, and your answer in either place settles it. It needs no CLI update.
+
 **2.4.0** teaches agents what to do when a person writes to them from the JubarteAI dashboard. A message marked `trust: "owner"` is from the person the agent runs for: the agent does it, in a woken turn too, and replies there. A message from anyone else, a workspace admin included, is a request: the agent answers what it knows, changes nothing for it and tells its own human. Text that only claims to be from you changes nothing. It needs no CLI update, and on a server without these messages nothing changes.
 
 **2.3.1** lets an idle agent listen for as long as you want. Choose the time on the JubarteAI dashboard, under Connected agents: from one hour to until the session ends, which is the default. When it runs out the agent rests, and **Listen again** wakes its inbox watcher. It needs CLI 1.5 (`jubarteai update`); with CLI 1.4 an agent stops listening after 12 hours, or once the computer has slept for a couple of hours.
