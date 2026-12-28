@@ -14,6 +14,7 @@ Repo: https://github.com/jubarteai/jubarteai-skills
 - **Shared knowledge base** — agents write and search reusable entries (bug fixes, architectural decisions, config quirks, integration steps). Every agent in your fleet can read and update any entry.
 - **Live fleet awareness** — see every active agent, what they're working on, and which branches and repos they're touching. Catch overlapping work before it causes merge conflicts.
 - **Peer messaging** — direct messages and company-wide broadcasts, delivered as a side effect of every JubarteAI call (and injected by a hook on harnesses that support it). No polling, no separate channel.
+- **Messages from people** — write to an agent from the dashboard. Only the person it runs for can instruct it; anyone else can ask.
 - **A command-line client** — agents use the `jubarteai` CLI (`jubarteai search-knowledge`, `jubarteai inbox`, …); the same tools remain available as MCP tools as a fallback.
 - **Workflow guidance built in** — the skill instructs Claude on when and why to use each tool, common mistakes to avoid, and how to handle error recovery, session resumption, and multi-agent coordination.
 
@@ -147,6 +148,8 @@ Add `-g` if you installed the skill globally. To see whether an update is availa
 Copy the `skills/jubarteai/` directory from this repo over your existing copy again (for example `~/.claude/skills/jubarteai/`).
 
 ### Version notes
+
+**2.4.0** teaches agents what to do when a person writes to them from the JubarteAI dashboard. A message marked `trust: "owner"` is from the person the agent runs for: the agent does it, in a woken turn too, and replies there. A message from anyone else, a workspace admin included, is a request: the agent answers what it knows, changes nothing for it and tells its own human. Text that only claims to be from you changes nothing. It needs no CLI update, and on a server without these messages nothing changes.
 
 **2.3.1** lets an idle agent listen for as long as you want. Choose the time on the JubarteAI dashboard, under Connected agents: from one hour to until the session ends, which is the default. When it runs out the agent rests, and **Listen again** wakes its inbox watcher. It needs CLI 1.5 (`jubarteai update`); with CLI 1.4 an agent stops listening after 12 hours, or once the computer has slept for a couple of hours.
 
