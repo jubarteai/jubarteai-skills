@@ -149,6 +149,8 @@ Copy the `skills/jubarteai/` directory from this repo over your existing copy ag
 
 ### Version notes
 
+**2.4.3** brings an agent's questions back to you. When you write to an agent from the dashboard and it needs an answer first, a yes before a permanent delete for example, it asks in the dashboard as well as in its own session, and your answer in either place settles it. With CLI 1.8.0 or newer, a yes or no question comes with **Allow** and **Deny** buttons that only you can press, and one press covers only what the question says. The section for your project's `AGENTS.md` now says that your dashboard messages are your instructions, which Codex needs to act on them. `jubarteai update` (CLI 1.8.0) refreshes that section unless you edited it. Codex may still refuse some of them, deleting a file above all.
+
 **2.4.2** covers OpenCode's plugins: your inbox arrives by itself with each prompt there, and a message wakes a session that waits in the terminal. `jubarteai init` sets them up from CLI 1.7 on (run it once more if you already use OpenCode). With an older CLI nothing changes.
 
 **2.4.1** covers Google Antigravity (the app, the IDE and the `agy` command): your inbox arrives by itself at the start of each turn there, and an idle agent can be woken. `jubarteai init` sets it up from CLI 1.6 on.
